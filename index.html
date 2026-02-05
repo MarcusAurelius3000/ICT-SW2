@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Locator — Discount Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{ --accent:#3b4aa6; --muted:#1f2937; --glass: rgba(255,255,255,0.08); --card: rgba(255,255,255,0.06); }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{
+      background: linear-gradient(180deg,#0f1724 0%, #0b1020 60%);
+      color:#e6eef8;
+      display:flex;align-items:stretch;flex-direction:column;
+      background-image: url('https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=2f6f07b0b2e2f3e2b2cf5d5c9a6b1b21');
+      background-size:cover;background-position:center;
+    }
+  
+    header{background:linear-gradient(90deg, rgba(59,74,166,0.95), rgba(44,58,140,0.95));padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+    header h1{margin:0;font-weight:600;font-size:22px;letter-spacing:1px}
+    .search{display:flex;gap:8px;align-items:center}
+    .search input{padding:8px 12px;border-radius:6px;border:0;min-width:180px}
+    .search button{background:#2b67ff;border:0;color:#fff;padding:8px 12px;border-radius:6px;cursor:pointer}
+
+    
+    .container{max-width:1100px;margin:36px auto;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.25));backdrop-filter:blur(4px);border-radius:12px;padding:28px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    .hero{display:flex;gap:28px;align-items:flex-start}
+    .left{flex:1}
+    .right{width:360px}
+
+    .panel{background:var(--card);Padding:18px;border-radius:10px}
+    .big-input{width:100%;padding:18px;border-radius:8px;border:0;font-size:18px}
+    .cta-row{display:flex;gap:12px;margin-top:14px}
+    .btn{background:var(--muted);color:#fff;padding:10px 14px;border-radius:28px;border:2px solid rgba(255,255,255,0.06);cursor:pointer}
+    .btn.secondary{background:transparent;border:2px solid rgba(255,255,255,0.12)}
+
+    .result{margin-top:18px;display:flex;align-items:center;gap:12px}
+    .result .label{background:rgba(0,0,0,0.6);padding:10px 14px;border-radius:8px;font-weight:600}
+    .result .value{background:linear-gradient(90deg,#fff 0%, #fff 100%);color:#0b1020;padding:10px 14px;border-radius:8px;font-weight:700;min-width:140px;text-align:center}
+
+    .sample{margin-top:12px;font-size:13px;color:#d7e0f7;opacity:.9}
+
+    footer{margin-top:20px;text-align:center;color:#cbd7ff;opacity:0.7;padding:8px 0}
+
+    @media(max-width:920px){.hero{flex-direction:column}.right{width:100%}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Product Locator</h1>
+    <div class="search">
+      <input placeholder="Search" aria-label="Search" />
+      <button>Search</button>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <div style="text-align:center;margin-bottom:14px;">
+      <h2 style="margin:6px 0 0 0;font-weight:600">Want a gaming laptop?</h2>
+      <p style="margin:6px 0 0 0;opacity:0.9">Enter your budget and lets find the right one for you. The demo applies a 20% discount.</p>
+    </div>
+
+    <div class="hero">
+      <section class="left">
+        <div class="panel">
+          <input id="budget" class="big-input" type="number" placeholder="Enter your budget here (e.g. 50000)" />
+          <div class="cta-row">
+            <button class="btn" onclick="calculateDiscount()">Calculate Discount</button>
+            <button class="btn secondary" onclick="fillSample()">Sample 50,000</button>
+          </div>
+
+          <div class="result" aria-live="polite">
+            <div class="label">You are eligible for:</div>
+            <div id="discountValue" class="value">0.00</div>
+          </div>
+
+          <div class="sample">Example: If budget is 50,000, discount (20%) = 10,000</div>
+        </div>
+      </section>
+
+      <aside class="right">
+        <div class="panel" style="text-align:center">
+          <h3 style="margin-top:6px">Store Highlights</h3>
+          <div style="margin:12px 0"><img src="https://cdn.shopify.com/s/files/1/0607/4771/0635/files/VillMan_whitered.png?height=628&pad_color=1e2d7d&v=1639545402&width=1200" alt="Villman Computers" style="max-width:100%;border-radius:6px;" /></div>
+          <p style="font-size:13px;opacity:0.9">Quick locations and recommended brands shown here. This panel is decorative for the demo.</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer> Marcus Araja</footer>
+  </main>
+
+  <script>
+    const RATE = 0.20; 
+    function formatMoney(n){
+      if (isNaN(n)) n = 0;
+      return new Intl.NumberFormat('en-PH', { style: 'decimal', maximumFractionDigits: 0 }).format(Math.round(n));
+    }
+
+    function calculateDiscount(){
+      const el = document.getElementById('budget');
+      let val = Number(el.value);
+      if (!isFinite(val) || val <= 0) { 
+        document.getElementById('discountValue').textContent = '0.00';
+        return;
+      }
+      const discount = val * RATE;
+      document.getElementById('discountValue').textContent = formatMoney(discount);
+    }
+
+    function fillSample(){
+      const el = document.getElementById('budget');
+      el.value = 50000;
+      calculateDiscount();
+    }
+
+    
+    document.getElementById('budget').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); calculateDiscount(); } });
+  </script>
+</body>
+</html>
